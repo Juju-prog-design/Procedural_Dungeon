@@ -444,11 +444,26 @@ public class BougePerso : MonoBehaviour
         // Position de la sphère sous le perso
         Vector3 spherePosition = transform.position + Vector3.up * distanceDuSol;
 
-        // Vérifie si la sphère touche le sol
-        toucheSol = Physics.CheckSphere(spherePosition, GroundedRadius, layerSol, QueryTriggerInteraction.Ignore);
+        // Vérifie quels colliders se trouvent dans la sphère
+        Collider[] colliders = Physics.OverlapSphere(spherePosition, GroundedRadius, layerSol, QueryTriggerInteraction.Ignore);
+
+        // Détermine si le perso touche le sol
+        toucheSol = colliders.Length > 0;
+
+        // Affiche les objets détectés dans la Console
+        foreach (Collider collider in colliders)
+            Debug.Log("Sol détecté : " + collider.name);
 
         // Met à jour l'Animator
         animator.SetBool("IsGrounded", toucheSol);
+    }
+
+    void OnDrawGizmosSelected()
+    {
+        Vector3 spherePosition = transform.position + Vector3.up * distanceDuSol;
+
+        Gizmos.color = Color.yellow;
+        Gizmos.DrawWireSphere(spherePosition, GroundedRadius);
     }
 
 
