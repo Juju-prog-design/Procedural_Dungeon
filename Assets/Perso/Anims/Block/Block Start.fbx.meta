@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 58def1ddc9185b04ca9467208fbeff31
+guid: 0146ff394e6999c4d99714e99454e825
 ModelImporter:
   serializedVersion: 24300
   internalIDToNameTable: []
@@ -32,11 +32,11 @@ ModelImporter:
     extraUserProperties: []
     clipAnimations:
     - serializedVersion: 16
-      name: Block (Damage)
+      name: Block Start
       takeName: mixamo.com
       internalID: -203655887218126122
       firstFrame: 0
-      lastFrame: 23
+      lastFrame: 17
       wrapMode: 0
       orientationOffsetY: 0
       level: 0

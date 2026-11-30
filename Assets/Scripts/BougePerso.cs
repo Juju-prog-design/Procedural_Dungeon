@@ -243,39 +243,79 @@ public class BougePerso : MonoBehaviour
     // Gestion des attaques du perso
     void Attaque()
     {
+        // Vérifie si une animation d'attaque est actuellement en cours
+        bool attaqueEnCours = animator.GetBool("IsAttacking") || EstAttaqueEnCours();
+
+        // Si une attaque est en cours
+        if (attaqueEnCours)
+        {
+            // Récupère l'état actuel de l'Animator
+            AnimatorStateInfo etatActuel = animator.GetCurrentAnimatorStateInfo(0);
+
+            // Vérifie si l'animation d'attaque est terminée
+            bool animationTerminee = etatActuel.IsTag("Attack") && etatActuel.normalizedTime >= 1.0f;
+
+            // Vérifie si le joueur demande une autre action
+            bool demandeDeplacement = lesInputs.bouge.sqrMagnitude > 0.01f || changementVitesse > 0.1f;
+            bool demandeSaut = lesInputs.saute && toucheSol;
+            bool demandeBlocage = lesInputs.bloquer && toucheSol;
+
+            // Termine l'attaque si une autre action est demandée ou si l'animation est terminée
+            if (animationTerminee || demandeDeplacement || demandeSaut || demandeBlocage)
+                animator.SetBool("IsAttacking", false);
+
+            // Ignore les nouvelles demandes d'attaque pendant une attaque
+            lesInputs.attaque = false;
+            lesInputs.superAttaque = false;
+
+            return;
+        }
+
         // Vérifie si le perso est en train de bloquer
         bool blocageEnCours = animator.GetBool("IsBlocking");
 
-        // Vérifie si une attaque est en cours
-        bool attaqueEnCours = animator.GetCurrentAnimatorStateInfo(0).IsTag("Attack");
-
-        // Vérifie aussi la prochaine animation si une transition est en cours
-        if (animator.IsInTransition(0))
-        {
-            attaqueEnCours |= animator.GetNextAnimatorStateInfo(0).IsTag("Attack");
-        }
-
-        // Empêche les attaques pendant le blocage, une autre attaque ou lorsque le perso est en l'air
-        if (blocageEnCours || attaqueEnCours || !toucheSol)
+        // Empêche les attaques pendant le blocage, lorsque le perso est en l'air ou lorsqu'il se déplace
+        if (blocageEnCours || !toucheSol || changementVitesse > 0.1f || lesInputs.bouge.sqrMagnitude > 0.01f)
         {
             lesInputs.attaque = false;
             lesInputs.superAttaque = false;
             return;
         }
 
-        // Attaque normale
-        if (lesInputs.attaque)
-        {
-            animator.SetTrigger("Attack");
-            lesInputs.attaque = false;
-        }
-
         // Super attaque
         if (lesInputs.superAttaque)
         {
+            animator.SetBool("IsAttacking", true);
+            animator.ResetTrigger("Attack");
             animator.SetTrigger("SuperAttack");
+
+            lesInputs.superAttaque = false;
+            lesInputs.attaque = false;
+        }
+
+        // Attaque normale
+        else if (lesInputs.attaque)
+        {
+            animator.SetBool("IsAttacking", true);
+            animator.ResetTrigger("SuperAttack");
+            animator.SetTrigger("Attack");
+
+            lesInputs.attaque = false;
             lesInputs.superAttaque = false;
         }
+    }
+
+
+    // Vérifie si une animation d'attaque est actuellement en cours
+    bool EstAttaqueEnCours()
+    {
+        bool attaqueEnCours = animator.GetCurrentAnimatorStateInfo(0).IsTag("Attack");
+
+        // Vérifie aussi la prochaine animation si une transition est en cours
+        if (animator.IsInTransition(0))
+            attaqueEnCours |= animator.GetNextAnimatorStateInfo(0).IsTag("Attack");
+
+        return attaqueEnCours;
     }
 
 
@@ -285,17 +325,14 @@ public class BougePerso : MonoBehaviour
     void Bloquer()
     {
         // Vérifie si une animation d'attaque est actuellement en cours
-        bool attaqueEnCours = animator.GetCurrentAnimatorStateInfo(0).IsTag("Attack");
+        bool attaqueEnCours = EstAttaqueEnCours();
 
-        // Vérifie également si une transition est en cours vers une animation d'attaque
-        if (animator.IsInTransition(0))
-            attaqueEnCours |= animator.GetNextAnimatorStateInfo(0).IsTag("Attack");
+        // Le blocage peut être demandé uniquement si le perso touche le sol
+        bool demandeBlocage = lesInputs.bloquer && toucheSol;
 
-        // Le blocage peut être demandé uniquement si le perso touche le sol et qu'aucune attaque n'est en cours
-        bool peutDemanderBlocage = toucheSol && !attaqueEnCours;
-
-        // Vérifie si le joueur maintient le clic droit et s'il peut bloquer
-        bool demandeBlocage = lesInputs.bloquer && peutDemanderBlocage;
+        // Interrompt l'attaque si le joueur demande un blocage
+        if (attaqueEnCours && demandeBlocage)
+            animator.SetBool("IsAttacking", false);
 
         // Indique à l'Animator que le joueur demande un blocage
         animator.SetBool("IsBlockRequested", demandeBlocage);
@@ -450,10 +487,6 @@ public class BougePerso : MonoBehaviour
         // Détermine si le perso touche le sol
         toucheSol = colliders.Length > 0;
 
-        // Affiche les objets détectés dans la Console
-        foreach (Collider collider in colliders)
-            Debug.Log("Sol détecté : " + collider.name);
-
         // Met à jour l'Animator
         animator.SetBool("IsGrounded", toucheSol);
     }
@@ -477,13 +510,8 @@ public class BougePerso : MonoBehaviour
         if (vitesseVerticale > vitesseFinale)
             vitesseVerticale = Mathf.Max(vitesseVerticale + gravite * Time.deltaTime, vitesseFinale);
 
-        // Vérifie si le perso est en train d'attaquer ou de bloquer
-        bool attaqueEnCours = animator.GetCurrentAnimatorStateInfo(0).IsTag("Attack");
+        // Vérifie si le perso est en train de bloquer
         bool blocageEnCours = animator.GetBool("IsBlocking");
-
-        // Vérifie aussi la prochaine animation si une transition est en cours
-        if (animator.IsInTransition(0))
-            attaqueEnCours |= animator.GetNextAnimatorStateInfo(0).IsTag("Attack");
 
         // Si le perso touche au sol
         if (toucheSol)
@@ -493,7 +521,7 @@ public class BougePerso : MonoBehaviour
                 vitesseVerticale = -2f;
 
             // Si on appuie sur la barre d'espace, que le délai est terminé et qu'aucune action ne bloque le saut
-            if (lesInputs.saute && sautTimeout <= 0.0f && !attaqueEnCours && !blocageEnCours)
+            if (lesInputs.saute && sautTimeout <= 0.0f && !blocageEnCours)
             {
                 vitesseVerticale = Mathf.Sqrt(hauteurSaut * -2f * gravite);
                 animator.SetBool("IsJumping", true);

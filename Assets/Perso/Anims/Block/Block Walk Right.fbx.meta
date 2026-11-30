@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: e8b011784ba0f6d4e930beff404da5fa
+guid: 21cce5508c99bc843b087c1b3bfab1df
 ModelImporter:
   serializedVersion: 24300
   internalIDToNameTable: []
@@ -32,11 +32,11 @@ ModelImporter:
     extraUserProperties: []
     clipAnimations:
     - serializedVersion: 16
-      name: Run (Jump)
+      name: Block Walk Right
       takeName: mixamo.com
       internalID: -203655887218126122
       firstFrame: 0
-      lastFrame: 25
+      lastFrame: 34
       wrapMode: 0
       orientationOffsetY: 0
       level: 0

@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 21cce5508c99bc843b087c1b3bfab1df
+guid: d4dea515f7b4267408948760d66a2d3d
 ModelImporter:
   serializedVersion: 24300
   internalIDToNameTable: []
@@ -32,11 +32,11 @@ ModelImporter:
     extraUserProperties: []
     clipAnimations:
     - serializedVersion: 16
-      name: Block (Walk Right)
+      name: Block Run Left
       takeName: mixamo.com
       internalID: -203655887218126122
       firstFrame: 0
-      lastFrame: 34
+      lastFrame: 20
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
