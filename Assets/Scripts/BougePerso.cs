@@ -180,8 +180,11 @@ public class BougePerso : MonoBehaviour
         // Normalise la direction pour éviter une vitesse diagonale supérieure
         directionDeplacement.Normalize();
 
+        // Vérifie si le perso est en train de bloquer
+        bool blocageEnCours = lesInputs.bloquer && toucheSol;
+
         // Détermine la rotation souhaitée du perso
-        if (directionDeplacement.sqrMagnitude > 0.01f)
+        if (directionDeplacement.sqrMagnitude > 0.01f && !blocageEnCours)
         {
             float angleCible = Mathf.Atan2(directionDeplacement.x, directionDeplacement.z) * Mathf.Rad2Deg;
             float angleActuel = Mathf.SmoothDampAngle(transform.eulerAngles.y, angleCible, ref vitesseRotationActuelle, 0.1f);
@@ -216,6 +219,13 @@ public class BougePerso : MonoBehaviour
 
         // Calcule la vitesse actuelle du perso
         float vitesse = vitesseHorizontaleActuelle.magnitude;
+
+        // Calcule la direction du déplacement relativement au perso
+        Vector3 directionLocale = transform.InverseTransformDirection(vitesseHorizontaleActuelle.normalized);
+
+        // Transmet la direction X et Y du déplacement à l'Animator
+        animator.SetFloat("DirectionX", directionLocale.x, 0.1f, Time.deltaTime);
+        animator.SetFloat("DirectionY", directionLocale.z, 0.1f, Time.deltaTime);
 
         // Détermine le seuil maximal de l'animation selon le déplacement
         float seuilVitesse = Mathf.Approximately(vitesseVoulue, vitesseCourse) ? 6.0f : 2.0f;
