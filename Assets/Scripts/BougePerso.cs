@@ -102,6 +102,9 @@ public class BougePerso : MonoBehaviour
     // SO "InfosPerso" du perso
     [SerializeField] private InfosPerso infosPerso;
 
+    // Demande actuelle de blocage
+    private bool blocageDemandePrecedente = false;
+
     // Indique si la défaite a déjà été programmée
     private bool defaiteEnAttente = false;
 
@@ -337,6 +340,13 @@ public class BougePerso : MonoBehaviour
         // Indique à l'Animator que le joueur demande un blocage
         animator.SetBool("IsBlockRequested", demandeBlocage);
 
+        // Déclenche l'entrée dans la sous-machine Block uniquement au début du blocage
+        if (demandeBlocage && !blocageDemandePrecedente)
+            animator.SetTrigger("Block");
+
+        // Mémorise la demande actuelle de blocage
+        blocageDemandePrecedente = demandeBlocage;
+
         // Récupère l'identifiant de l'état actuellement joué dans l'Animator
         int etatActuel = animator.GetCurrentAnimatorStateInfo(0).shortNameHash;
 
@@ -545,17 +555,5 @@ public class BougePerso : MonoBehaviour
         // Termine l'état de saut lorsque le perso retouche le sol
         if (toucheSol && vitesseVerticale <= 0.0f)
             animator.SetBool("IsJumping", false);
-    }
-
-    void LateUpdate()
-    {
-        if (lesInputs.bloquer)
-        {
-            Debug.Log("IsBlockRequested : " + animator.GetBool("IsBlockRequested"));
-            Debug.Log("IsGrounded : " + animator.GetBool("IsGrounded"));
-            Debug.Log("IsDead : " + animator.GetBool("IsDead"));
-            Debug.Log("Transition en cours : " + animator.IsInTransition(0));
-            Debug.Log("Dans Locomotion : " + animator.GetCurrentAnimatorStateInfo(0).IsName("Base Layer.Locomotion.Mouvement"));
-        }
     }
 }

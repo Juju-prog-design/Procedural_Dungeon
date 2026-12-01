@@ -180,7 +180,7 @@ Camera:
     height: 1
   near clip plane: 0.1
   far clip plane: 5000
-  field of view: 40
+  field of view: 50
   orthographic: 0
   orthographic size: 10
   m_Depth: -1
@@ -206,7 +206,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 330585543}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.09420384, y: -0.000000025555192, z: 0.0000000024181512, w: 0.99555296}
+  m_LocalRotation: {x: 0.08911734, y: -0.000000007420935, z: 6.639759e-10, w: 0.99602115}
   m_LocalPosition: {x: 0, y: 2.17, z: -3.8}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -429,7 +429,7 @@ GameObject:
   - component: {fileID: 679026444}
   - component: {fileID: 679026443}
   m_Layer: 0
-  m_Name: Cube (3)
+  m_Name: Cube Droite
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -541,7 +541,7 @@ GameObject:
   - component: {fileID: 1376233303}
   - component: {fileID: 1376233302}
   m_Layer: 0
-  m_Name: Cube (2)
+  m_Name: Cube Bas
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -699,7 +699,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1801454691}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.094203845, y: -0.000000025555192, z: 0.0000000024181508, w: 0.99555296}
+  m_LocalRotation: {x: 0.08911735, y: -0.000000007420935, z: 6.6397593e-10, w: 0.99602115}
   m_LocalPosition: {x: 0, y: 2.17, z: -3.8}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -874,7 +874,7 @@ MonoBehaviour:
     LookAtTarget: {fileID: 0}
     CustomLookAtTarget: 0
   Lens:
-    FieldOfView: 40
+    FieldOfView: 50
     OrthographicSize: 10
     NearClipPlane: 0.1
     FarClipPlane: 5000
@@ -1019,7 +1019,7 @@ GameObject:
   - component: {fileID: 1943970752}
   - component: {fileID: 1943970751}
   m_Layer: 0
-  m_Name: Cube
+  m_Name: Cube Haut
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1131,7 +1131,7 @@ GameObject:
   - component: {fileID: 2037448422}
   - component: {fileID: 2037448421}
   m_Layer: 0
-  m_Name: Cube (1)
+  m_Name: Cube Gauche
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1592,5 +1592,5 @@ SceneRoots:
   - {fileID: 1920579452}
   - {fileID: 1943970754}
   - {fileID: 2037448424}
-  - {fileID: 1376233305}
   - {fileID: 679026446}
+  - {fileID: 1376233305}
