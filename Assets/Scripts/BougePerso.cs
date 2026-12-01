@@ -546,4 +546,16 @@ public class BougePerso : MonoBehaviour
         if (toucheSol && vitesseVerticale <= 0.0f)
             animator.SetBool("IsJumping", false);
     }
+
+    void LateUpdate()
+    {
+        if (lesInputs.bloquer)
+        {
+            Debug.Log("IsBlockRequested : " + animator.GetBool("IsBlockRequested"));
+            Debug.Log("IsGrounded : " + animator.GetBool("IsGrounded"));
+            Debug.Log("IsDead : " + animator.GetBool("IsDead"));
+            Debug.Log("Transition en cours : " + animator.IsInTransition(0));
+            Debug.Log("Dans Locomotion : " + animator.GetCurrentAnimatorStateInfo(0).IsName("Base Layer.Locomotion.Mouvement"));
+        }
+    }
 }
