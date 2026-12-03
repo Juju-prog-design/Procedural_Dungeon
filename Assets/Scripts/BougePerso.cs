@@ -324,17 +324,20 @@ public class BougePerso : MonoBehaviour
         animator.SetFloat("DirectionX", directionLocale.x, 0.1f, Time.deltaTime);
         animator.SetFloat("DirectionY", directionLocale.z, 0.1f, Time.deltaTime);
 
-        // Calcule la vitesse de l'animation
-        float seuilVitesse = Mathf.Approximately(vitesseVoulue, vitesseCourse) ? 6.0f : 2.0f;
-        float progressionVitesse = vitesseVoulue > 0.0f ? Mathf.Clamp01(vitesse / vitesseVoulue) : 0.0f;
-        float vitesseAnimation = progressionVitesse * seuilVitesse;
+        // Calcule la vitesse de l'animation uniquement en dehors du demi-tour
+        if (!demiTourEnCours)
+        {
+            float seuilVitesse = Mathf.Approximately(vitesseVoulue, vitesseCourse) ? 6.0f : 2.0f;
+            float progressionVitesse = vitesseVoulue > 0.0f ? Mathf.Clamp01(vitesse / vitesseVoulue) : 0.0f;
+            float vitesseAnimation = progressionVitesse * seuilVitesse;
 
-        changementVitesse = Mathf.Lerp(changementVitesse, vitesseAnimation, Time.deltaTime * accelerationDeceleration);
+            changementVitesse = Mathf.Lerp(changementVitesse, vitesseAnimation, Time.deltaTime * accelerationDeceleration);
 
-        if (changementVitesse < 0.01f)
-            changementVitesse = 0;
+            if (changementVitesse < 0.01f)
+                changementVitesse = 0;
 
-        animator.SetFloat("Vitesse", changementVitesse);
+            animator.SetFloat("Vitesse", changementVitesse);
+        }
 
         // Déplace le perso horizontalement et verticalement
         controller.Move(vitesseHorizontaleActuelle * Time.deltaTime + Vector3.up * (vitesseVerticale * Time.deltaTime));
