@@ -117,6 +117,12 @@ public class BougePerso : MonoBehaviour
     // Demande actuelle de blocage
     private bool blocageDemandePrecedente = false;
 
+    // Direction du déplacement au début de l'attaque
+    private Vector2 directionAvantAttaque;
+
+    // Indique si le déplacement a été relâché depuis le début de l'attaque
+    private bool mouvementRelacheDepuisAttaque = false;
+
     // Indique si la défaite a déjà été programmée
     private bool defaiteEnAttente = false;
 
@@ -180,6 +186,18 @@ public class BougePerso : MonoBehaviour
     {
         // Récupère les entrées du perso
         Vector2 direction = lesInputs.bouge;
+
+        // Arrête le déplacement pendant une attaque
+        if (animator.GetBool("IsAttacking") || EstAttaqueEnCours())
+        {
+            vitesseHorizontaleActuelle = Vector3.zero;
+            changementVitesse = 0.0f;
+            animator.SetFloat("Vitesse", 0.0f);
+
+            // Conserve la gravité pendant l'attaque
+            controller.Move(Vector3.up * (vitesseVerticale * Time.deltaTime));
+            return;
+        }
 
         // Vérifie si le joueur demande un changement de direction de 180°
         Vector2 directionPrecedente = directionDemiTour;
@@ -355,6 +373,10 @@ public class BougePerso : MonoBehaviour
         // Si une attaque est en cours
         if (attaqueEnCours)
         {
+            // Détecte si le joueur a relâché le déplacement pendant l'attaque
+            if (lesInputs.bouge.sqrMagnitude <= 0.01f)
+                mouvementRelacheDepuisAttaque = true;
+
             // Récupère l'état actuel de l'Animator
             AnimatorStateInfo etatActuel = animator.GetCurrentAnimatorStateInfo(0);
 
@@ -362,7 +384,7 @@ public class BougePerso : MonoBehaviour
             bool animationTerminee = etatActuel.IsTag("Attack") && etatActuel.normalizedTime >= 1.0f;
 
             // Vérifie si le joueur demande une autre action
-            bool demandeDeplacement = lesInputs.bouge.sqrMagnitude > 0.01f || changementVitesse > 0.1f;
+            bool demandeDeplacement = mouvementRelacheDepuisAttaque && lesInputs.bouge.sqrMagnitude > 0.01f;
             bool demandeSaut = lesInputs.saute && toucheSol;
             bool demandeBlocage = lesInputs.bloquer && toucheSol;
 
@@ -379,8 +401,8 @@ public class BougePerso : MonoBehaviour
         // Vérifie si le perso est en train de bloquer
         bool blocageEnCours = animator.GetBool("IsBlocking");
 
-        // Empêche les attaques pendant le blocage, lorsque le perso est en l'air ou lorsqu'il se déplace
-        if (blocageEnCours || !toucheSol || changementVitesse > 0.1f || lesInputs.bouge.sqrMagnitude > 0.01f)
+        // Empêche les attaques pendant le blocage ou lorsque le perso est en l'air
+        if (blocageEnCours || !toucheSol)
         {
             lesInputs.attaque = false;
             lesInputs.superAttaque = false;
@@ -390,6 +412,10 @@ public class BougePerso : MonoBehaviour
         // Super attaque
         if (lesInputs.superAttaque)
         {
+            // Enregistre l'état du déplacement au début de l'attaque
+            directionAvantAttaque = lesInputs.bouge;
+            mouvementRelacheDepuisAttaque = directionAvantAttaque.sqrMagnitude <= 0.01f;
+
             animator.SetBool("IsAttacking", true);
             animator.ResetTrigger("Attack");
             animator.SetTrigger("SuperAttack");
@@ -401,6 +427,10 @@ public class BougePerso : MonoBehaviour
         // Attaque normale
         else if (lesInputs.attaque)
         {
+            // Enregistre l'état du déplacement au début de l'attaque
+            directionAvantAttaque = lesInputs.bouge;
+            mouvementRelacheDepuisAttaque = directionAvantAttaque.sqrMagnitude <= 0.01f;
+
             animator.SetBool("IsAttacking", true);
             animator.ResetTrigger("SuperAttack");
             animator.SetTrigger("Attack");
