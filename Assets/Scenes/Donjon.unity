@@ -1358,10 +1358,6 @@ PrefabInstance:
       propertyPath: m_Layer
       value: 3
       objectReference: {fileID: 0}
-    - target: {fileID: 4208487265587606179, guid: 184ed53c306819943a098c0c9208d181, type: 3}
-      propertyPath: m_Layer
-      value: 3
-      objectReference: {fileID: 0}
     - target: {fileID: 4247387510161676059, guid: 184ed53c306819943a098c0c9208d181, type: 3}
       propertyPath: m_Layer
       value: 3
@@ -1422,10 +1418,6 @@ PrefabInstance:
       propertyPath: cinemachineTP
       value: 
       objectReference: {fileID: 330585543}
-    - target: {fileID: 5507851697506738121, guid: 184ed53c306819943a098c0c9208d181, type: 3}
-      propertyPath: m_Layer
-      value: 3
-      objectReference: {fileID: 0}
     - target: {fileID: 5636631850706801500, guid: 184ed53c306819943a098c0c9208d181, type: 3}
       propertyPath: m_Layer
       value: 3
