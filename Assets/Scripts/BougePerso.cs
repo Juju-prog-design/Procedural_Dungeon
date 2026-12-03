@@ -71,8 +71,20 @@ public class BougePerso : MonoBehaviour
     // Vélocité actuelle de rotation du perso
     private float vitesseRotationActuelle;
 
+    // Indique si le perso effectue un demi-tour
+    private bool demiTourEnCours = false;
 
-    //[Space(5)]
+    // Indique si l'animation de demi-tour a commencé
+    private bool animationDemiTourDemarree = false;
+
+    // Direction du demi-tour
+    private Vector2 directionDemiTour;
+
+    // Rotation cible du demi-tour
+    private Quaternion rotationCibleDemiTour;
+
+
+    [Space(5)]
     [Header("Pts de vie")]
     [Tooltip("Durée d'invincibilité après avoir reçu des dégâts")]
     [SerializeField] private float dureeInvincibilite = 1.5f;
@@ -154,6 +166,7 @@ public class BougePerso : MonoBehaviour
         // Exécute les méthodes suivantes à chaque frame
         VerifierSol();
         Bouge();
+        EffectuerDemiTour();
         Attaque();
         Bloquer();
         SautEtGravite();
@@ -167,6 +180,28 @@ public class BougePerso : MonoBehaviour
     {
         // Récupère les entrées du perso
         Vector2 direction = lesInputs.bouge;
+
+        // Vérifie si le joueur demande un changement de direction de 180°
+        Vector2 directionPrecedente = directionDemiTour;
+        bool directionOpposee = direction.sqrMagnitude > 0.01f && directionPrecedente.sqrMagnitude > 0.01f && Vector2.Dot(direction.normalized, directionPrecedente.normalized) < -0.95f;
+
+        // Déclenche le demi-tour uniquement si le perso est déjà en mouvement
+        if (directionOpposee && !demiTourEnCours && changementVitesse > 0.1f && toucheSol && !lesInputs.bloquer && !lesInputs.saute && !animator.GetBool("IsAttacking")
+            && !animator.GetBool("IsDead"))
+        {
+            // Déclenche le demi-tour
+            demiTourEnCours = true;
+
+            // Calcule la rotation cible à 180° de l'orientation actuelle
+            rotationCibleDemiTour = Quaternion.Euler(0f, transform.eulerAngles.y + 180f, 0f);
+
+            // Informe l'Animator du demi-tour
+            animator.SetBool("IsTurning", true);
+        }
+
+        // Mémorise la direction demandée
+        if (direction.sqrMagnitude > 0.01f)
+            directionDemiTour = direction;
 
         // Détermine la vitesse souhaitée
         float vitesseVoulue = lesInputs.cours ? vitesseCourse : vitesseMarche;
@@ -184,7 +219,7 @@ public class BougePerso : MonoBehaviour
         bool blocageEnCours = lesInputs.bloquer && toucheSol;
 
         // Détermine la rotation souhaitée du perso
-        if (directionDeplacement.sqrMagnitude > 0.01f && !blocageEnCours)
+        if (directionDeplacement.sqrMagnitude > 0.01f && !blocageEnCours && !demiTourEnCours)
         {
             float angleCible = Mathf.Atan2(directionDeplacement.x, directionDeplacement.z) * Mathf.Rad2Deg;
             float angleActuel = Mathf.SmoothDampAngle(transform.eulerAngles.y, angleCible, ref vitesseRotationActuelle, 0.1f);
@@ -196,57 +231,112 @@ public class BougePerso : MonoBehaviour
     }
 
 
+    // Gère la rotation du perso pendant un demi-tour
+    private void EffectuerDemiTour()
+    {
+        // Ignore la méthode si aucun demi-tour n'est en cours
+        if (!demiTourEnCours)
+            return;
+
+        // Vérifie si l'animation de demi-tour a commencé
+        if (EstAnimationDemiTourEnCours())
+            animationDemiTourDemarree = true;
+
+        // Vérifie si la rotation cible est atteinte
+        if (Quaternion.Angle(transform.rotation, rotationCibleDemiTour) < 1f)
+        {
+            transform.rotation = rotationCibleDemiTour;
+
+            // Termine le demi-tour uniquement après la fin de l'animation
+            if (animationDemiTourDemarree)
+            {
+                demiTourEnCours = false;
+                animationDemiTourDemarree = false;
+                animator.SetBool("IsTurning", false);
+            }
+
+            return;
+        }
+
+        // Fait pivoter progressivement le perso vers la rotation cible
+        transform.rotation = Quaternion.RotateTowards(transform.rotation, rotationCibleDemiTour, 360f * Time.deltaTime);
+    }
+
+
+    // Vérifie si une animation de demi-tour est en cours
+    private bool EstAnimationDemiTourEnCours()
+    {
+        // Récupère l'état actuel de l'Animator
+        AnimatorStateInfo etatActuel = animator.GetCurrentAnimatorStateInfo(0);
+
+        // Vérifie si l'état actuel est une animation de demi-tour
+        bool demiTourActuel = etatActuel.shortNameHash == Animator.StringToHash("Walk Turn") || etatActuel.shortNameHash == Animator.StringToHash("Run Turn");
+
+        // Vérifie si l'Animator est en train de quitter l'animation de demi-tour
+        if (animator.IsInTransition(0))
+        {
+            AnimatorStateInfo prochainEtat = animator.GetNextAnimatorStateInfo(0);
+            bool prochainDemiTour = prochainEtat.shortNameHash == Animator.StringToHash("Walk Turn") || prochainEtat.shortNameHash == Animator.StringToHash("Run Turn");
+
+            // Si la prochaine animation n'est pas un demi-tour, le demi-tour est terminé
+            if (!prochainDemiTour)
+                return false;
+        }
+
+        return demiTourActuel;
+    }
+
+
     // Accélération, décélération et déplacement du perso
     void Deplacer(Vector3 direction, float vitesseVoulue)
     {
-        // Détermine la vitesse horizontale souhaitée
+        // Calcule la vitesse horizontale souhaitée
         Vector3 vitesseVoulueHorizontale = direction * vitesseVoulue;
 
-        // Détermine si le perso change de direction
-        bool changeDirection = vitesseVoulueHorizontale.sqrMagnitude > 0.01f &&
-            vitesseHorizontaleActuelle.sqrMagnitude > 0.01f && Vector3.Dot(vitesseHorizontaleActuelle.normalized, vitesseVoulueHorizontale.normalized) < 0.95f;
+        // Vérifie si le perso change de direction
+        bool changeDirection = vitesseVoulueHorizontale.sqrMagnitude > 0.01f && vitesseHorizontaleActuelle.sqrMagnitude > 0.01f &&
+            Vector3.Dot(vitesseHorizontaleActuelle.normalized, vitesseVoulueHorizontale.normalized) < 0.95f;
 
         // Détermine la vitesse de changement
         float vitesseChangement;
 
         if (vitesseVoulueHorizontale == Vector3.zero || changeDirection)
             vitesseChangement = deceleration;
+
         else
             vitesseChangement = accelerationDeceleration;
 
-        // Accélère, ralentit ou change la direction du perso
-        vitesseHorizontaleActuelle = Vector3.MoveTowards(vitesseHorizontaleActuelle, vitesseVoulueHorizontale, vitesseChangement * Time.deltaTime);
+        // Arrête le déplacement horizontal pendant le demi-tour
+        if (demiTourEnCours)
+            vitesseHorizontaleActuelle = Vector3.zero;
 
-        // Calcule la vitesse actuelle du perso
+        // Applique progressivement la vitesse souhaitée
+        else
+            vitesseHorizontaleActuelle = Vector3.MoveTowards(vitesseHorizontaleActuelle, vitesseVoulueHorizontale, vitesseChangement * Time.deltaTime);
+
+        // Calcule la vitesse actuelle
         float vitesse = vitesseHorizontaleActuelle.magnitude;
 
         // Calcule la direction du déplacement relativement au perso
         Vector3 directionLocale = transform.InverseTransformDirection(vitesseHorizontaleActuelle.normalized);
 
-        // Transmet la direction X et Y du déplacement à l'Animator
+        // Transmet la direction au Blend Tree de blocage
         animator.SetFloat("DirectionX", directionLocale.x, 0.1f, Time.deltaTime);
         animator.SetFloat("DirectionY", directionLocale.z, 0.1f, Time.deltaTime);
 
-        // Détermine le seuil maximal de l'animation selon le déplacement
+        // Calcule la vitesse de l'animation
         float seuilVitesse = Mathf.Approximately(vitesseVoulue, vitesseCourse) ? 6.0f : 2.0f;
-
-        // Calcule la progression de la vitesse entre 0 et 1
         float progressionVitesse = vitesseVoulue > 0.0f ? Mathf.Clamp01(vitesse / vitesseVoulue) : 0.0f;
-
-        // Détermine la valeur à transmettre à l'Animator
         float vitesseAnimation = progressionVitesse * seuilVitesse;
 
-        // Rend plus fluide le changement de vitesse de l'animation
         changementVitesse = Mathf.Lerp(changementVitesse, vitesseAnimation, Time.deltaTime * accelerationDeceleration);
 
-        // Si le changement de vitesse est plus petit que 0.01, met sa valeur à 0
         if (changementVitesse < 0.01f)
             changementVitesse = 0;
 
-        // Donne la valeur du changement de vitesse à l'Animator
         animator.SetFloat("Vitesse", changementVitesse);
 
-        // Déplace le perso avec son Character Controller
+        // Déplace le perso horizontalement et verticalement
         controller.Move(vitesseHorizontaleActuelle * Time.deltaTime + Vector3.up * (vitesseVerticale * Time.deltaTime));
     }
 
@@ -280,7 +370,6 @@ public class BougePerso : MonoBehaviour
             // Ignore les nouvelles demandes d'attaque pendant une attaque
             lesInputs.attaque = false;
             lesInputs.superAttaque = false;
-
             return;
         }
 
@@ -441,6 +530,7 @@ public class BougePerso : MonoBehaviour
         }
     }
 
+
     // Gestion des PV du perso
     void PointsVie()
     {
@@ -510,6 +600,7 @@ public class BougePerso : MonoBehaviour
         // Met à jour l'Animator
         animator.SetBool("IsGrounded", toucheSol);
     }
+
 
     void OnDrawGizmosSelected()
     {
