@@ -86,6 +86,10 @@ public class BougePerso : MonoBehaviour
 
     [Space(5)]
     [Header("Pts de vie")]
+    [SerializeField] private GameObject PV4;
+    [SerializeField] private GameObject PV3;
+    [SerializeField] private GameObject PV2;
+    [SerializeField] private GameObject PV1;
     [Tooltip("Durée d'invincibilité après avoir reçu des dégâts")]
     [SerializeField] private float dureeInvincibilite = 1.5f;
 
@@ -142,7 +146,7 @@ public class BougePerso : MonoBehaviour
         infosPerso.nbPV = 4;
         PointsVie();
 
-        // Trouve les composantes du Character controller et le script "StarterAssetsInputs" du perso
+        // Récupère le Character controller et le script "StarterAssetsInputs" du perso
         controller = GetComponent<CharacterController>();
         lesInputs = GetComponent<StarterAssetsInputs>();
 
@@ -199,8 +203,10 @@ public class BougePerso : MonoBehaviour
             return;
         }
 
-        // Vérifie si le joueur demande un changement de direction de 180°
+        // Récupère la dernière direction demandée pour détecter un changement de direction
         Vector2 directionPrecedente = directionDemiTour;
+
+        // Vérifie si la nouvelle direction est presque opposée à la précédente
         bool directionOpposee = direction.sqrMagnitude > 0.01f && directionPrecedente.sqrMagnitude > 0.01f && Vector2.Dot(direction.normalized, directionPrecedente.normalized) < -0.95f;
 
         // Déclenche le demi-tour uniquement si le perso est déjà en mouvement
@@ -224,7 +230,7 @@ public class BougePerso : MonoBehaviour
         // Détermine la vitesse souhaitée
         float vitesseVoulue = lesInputs.cours ? vitesseCourse : vitesseMarche;
 
-        // Récupère l'orientation horizontale de la caméra
+        // Récupère l'angle horizontal de la caméra pour orienter le déplacement
         float angleCamera = cameraTP.transform.eulerAngles.y;
 
         // Calcule la direction du déplacement selon la caméra
@@ -233,14 +239,19 @@ public class BougePerso : MonoBehaviour
         // Normalise la direction pour éviter une vitesse diagonale supérieure
         directionDeplacement.Normalize();
 
-        // Vérifie si le perso est en train de bloquer
+        // Vérifie si le joueur demande actuellement un blocage au sol
         bool blocageEnCours = lesInputs.bloquer && toucheSol;
 
         // Détermine la rotation souhaitée du perso
         if (directionDeplacement.sqrMagnitude > 0.01f && !blocageEnCours && !demiTourEnCours)
         {
+            // Calcule l'angle vers lequel le perso doit tourner
             float angleCible = Mathf.Atan2(directionDeplacement.x, directionDeplacement.z) * Mathf.Rad2Deg;
+
+            // Calcule progressivement l'angle actuel en direction de l'angle cible
             float angleActuel = Mathf.SmoothDampAngle(transform.eulerAngles.y, angleCible, ref vitesseRotationActuelle, 0.1f);
+
+            // Applique la nouvelle rotation au perso
             transform.rotation = Quaternion.Euler(0f, angleActuel, 0f);
         }
 
@@ -263,6 +274,7 @@ public class BougePerso : MonoBehaviour
         // Vérifie si la rotation cible est atteinte
         if (Quaternion.Angle(transform.rotation, rotationCibleDemiTour) < 1f)
         {
+            // Applique précisément la rotation cible pour terminer le demi-tour
             transform.rotation = rotationCibleDemiTour;
 
             // Termine le demi-tour uniquement après la fin de l'animation
@@ -273,6 +285,7 @@ public class BougePerso : MonoBehaviour
                 animator.SetBool("IsTurning", false);
             }
 
+            // Évite de poursuivre le calcul de rotation une fois la cible atteinte
             return;
         }
 
@@ -293,7 +306,10 @@ public class BougePerso : MonoBehaviour
         // Vérifie si l'Animator est en train de quitter l'animation de demi-tour
         if (animator.IsInTransition(0))
         {
+            // Récupère le prochain état que l'Animator prévoit de jouer
             AnimatorStateInfo prochainEtat = animator.GetNextAnimatorStateInfo(0);
+
+            // Vérifie si le prochain état correspond à une animation de demi-tour
             bool prochainDemiTour = prochainEtat.shortNameHash == Animator.StringToHash("Walk Turn") || prochainEtat.shortNameHash == Animator.StringToHash("Run Turn");
 
             // Si la prochaine animation n'est pas un demi-tour, le demi-tour est terminé
@@ -301,6 +317,7 @@ public class BougePerso : MonoBehaviour
                 return false;
         }
 
+        // Retourne le résultat de la vérification de l'état actuel
         return demiTourActuel;
     }
 
@@ -345,6 +362,7 @@ public class BougePerso : MonoBehaviour
         // Calcule la vitesse de l'animation uniquement en dehors du demi-tour
         if (!demiTourEnCours)
         {
+            // Calcule la vitesse d'animation en fonction de la vitesse réelle du perso
             float seuilVitesse = Mathf.Approximately(vitesseVoulue, vitesseCourse) ? 6.0f : 2.0f;
             float progressionVitesse = vitesseVoulue > 0.0f ? Mathf.Clamp01(vitesse / vitesseVoulue) : 0.0f;
             float vitesseAnimation = progressionVitesse * seuilVitesse;
@@ -367,7 +385,7 @@ public class BougePerso : MonoBehaviour
     // Gestion des attaques du perso
     void Attaque()
     {
-        // Vérifie si une animation d'attaque est actuellement en cours
+        // Bool de l'attaque du perso
         bool attaqueEnCours = animator.GetBool("IsAttacking") || EstAttaqueEnCours();
 
         // Si une attaque est en cours
@@ -444,12 +462,14 @@ public class BougePerso : MonoBehaviour
     // Vérifie si une animation d'attaque est actuellement en cours
     bool EstAttaqueEnCours()
     {
+        // Vérifie si l'état actuel de l'Animator possède le tag "Attack"
         bool attaqueEnCours = animator.GetCurrentAnimatorStateInfo(0).IsTag("Attack");
 
         // Vérifie aussi la prochaine animation si une transition est en cours
         if (animator.IsInTransition(0))
             attaqueEnCours |= animator.GetNextAnimatorStateInfo(0).IsTag("Attack");
 
+        // Retourne si une animation d'attaque est actuellement jouée ou en transition
         return attaqueEnCours;
     }
 
@@ -539,7 +559,7 @@ public class BougePerso : MonoBehaviour
                 return;
             }
 
-            // Ignore les dégâts pendant l'invincibilité
+            // Ignore la collision si le perso est encore invincible
             if (Time.time < prochainDegatPossible)
                 return;
 
@@ -569,6 +589,23 @@ public class BougePerso : MonoBehaviour
     {
         // Empêche d'avoir moins de 0 PV ou plus de 4 PV
         infosPerso.nbPV = Mathf.Clamp(infosPerso.nbPV, 0, 4);
+
+        // Tableau contenant les 4 coeurs
+        GameObject[] coeurs = { PV1, PV2, PV3, PV4 };
+
+        // Parcourt les 4 coeurs
+        for (int i = 0; i < coeurs.Length; i++)
+        {
+            // Détermine si le coeur doit être visible
+            bool actif = i < infosPerso.nbPV;
+            coeurs[i].SetActive(actif);
+
+            // Récupère l'Animator du coeur
+            Animator animatorCoeur = coeurs[i].GetComponent<Animator>();
+
+            // Anime uniquement le coeur correspondant aux PV actuels
+            animatorCoeur.enabled = (i == infosPerso.nbPV - 1);
+        }
 
         // Si le perso n'a plus de PV
         if (infosPerso.nbPV == 0 && !defaiteEnAttente)
@@ -635,10 +672,13 @@ public class BougePerso : MonoBehaviour
     }
 
 
+    // Affiche la zone de détection du sol lorsque le perso est sélectionné dans la scène
     void OnDrawGizmosSelected()
     {
+        // Position de la sphère sous le perso
         Vector3 spherePosition = transform.position + Vector3.up * distanceDuSol;
 
+        // Affiche la sphère de détection en jaune
         Gizmos.color = Color.yellow;
         Gizmos.DrawWireSphere(spherePosition, GroundedRadius);
     }
@@ -650,14 +690,14 @@ public class BougePerso : MonoBehaviour
         // Vitesse maximale de chute
         float vitesseFinale = -53.0f;
 
-        // Applique la gravité sans dépasser la vitesse maximale de chute
+        // Calcule la nouvelle vitesse verticale en appliquant la gravité
         if (vitesseVerticale > vitesseFinale)
             vitesseVerticale = Mathf.Max(vitesseVerticale + gravite * Time.deltaTime, vitesseFinale);
 
         // Vérifie si le perso est en train de bloquer
         bool blocageEnCours = animator.GetBool("IsBlocking");
 
-        // Si le perso touche au sol
+        // Gère le saut et le délai avant de pouvoir sauter à nouveau lorsque le perso touche le sol
         if (toucheSol)
         {
             // Empêche la vélocité de baisser à l'infini quand le perso touche au sol
@@ -677,6 +717,7 @@ public class BougePerso : MonoBehaviour
                 sautTimeout -= Time.deltaTime;
         }
 
+        // Sinon, gère la réinitialisation du délai et des entrées lorsque le perso est en l'air
         else
         {
             // Réinitialise le délai pour sauter à nouveau
