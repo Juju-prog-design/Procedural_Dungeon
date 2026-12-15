@@ -16,6 +16,12 @@ public class BougePerso : MonoBehaviour
     [Tooltip("Vitesse de décélération du perso")]
     [SerializeField] private float deceleration = 30.0f;
 
+    [Tooltip("Cinemachine")]
+    [SerializeField] private GameObject cameraTP;
+
+    [Tooltip("Animator du perso")]
+    [SerializeField] private Animator animator;
+
 
     [Space(5)]
     [Header("Saut")]
@@ -45,16 +51,6 @@ public class BougePerso : MonoBehaviour
 
     [Tooltip("Layer du sol")]
     [SerializeField] private LayerMask layerSol;
-
-
-    [Space(5)]
-    [Header("Cinemachine")]
-    [SerializeField] private GameObject cameraTP;
-
-
-    [Space(5)]
-    [Header("Animator")]
-    [SerializeField] private Animator animator;
 
 
     [Space(5)]
@@ -97,14 +93,14 @@ public class BougePerso : MonoBehaviour
     private float prochainDegatPossible = 0f;
 
 
-    //[Space(5)]
-    //[Header("Sons")]
+    [Space(5)]
+    [Header("Sons")]
     // GameObject avec l'effet sonore du perso
-    //[SerializeField] private GameObject ouch;
+    [SerializeField] private GameObject ouch;
 
     // AudioSources
     //private AudioSource audioPrincipal;
-    //private AudioSource audioOuch;
+    private AudioSource audioOuch;
 
 
     [Space(5)]
@@ -140,7 +136,7 @@ public class BougePerso : MonoBehaviour
     void Start()
     {
         // Verrouille le curseur
-        Cursor.lockState = CursorLockMode.Confined;
+        //Cursor.lockState = CursorLockMode.Confined;
 
         // Met à jour l'affichage initial des PV
         infosPerso.nbPV = 4;
@@ -154,7 +150,7 @@ public class BougePerso : MonoBehaviour
         sautTimeout = delaiSaut;
 
         // Récupère l'AudioSource de la caméra principale et du perso
-        //audioOuch = ouch.GetComponent<AudioSource>();
+        audioOuch = ouch.GetComponent<AudioSource>();
         //GameObject cameraPrincipale = GameObject.Find("Main Camera");
         //audioPrincipal = cameraPrincipale.GetComponent<AudioSource>();
 
@@ -516,7 +512,7 @@ public class BougePerso : MonoBehaviour
     // Désactive l'Audio source des pièces et de la douleur du perso
     void DesactiveSons()
     {
-        //audioOuch.enabled = false;
+        audioOuch.enabled = false;
     }
 
 
@@ -524,7 +520,6 @@ public class BougePerso : MonoBehaviour
     void EnleverPanneaux()
     {
         //panneauDebut.SetActive(false);
-        //panneauLimites.SetActive(false);
     }
 
 
@@ -537,17 +532,37 @@ public class BougePerso : MonoBehaviour
         if (partieTerminee)
             return;
 
-
-        // Murs limites du terrain
-        if (collision.CompareTag("mursLimites"))
+        // Cube de test pour les dégâts
+        if (collision.CompareTag("TestDamage"))
         {
-            // Affiche le panneau
-            //panneauLimites.SetActive(true);
+            // Retire 1 PV au personnage
+            infosPerso.nbPV = Mathf.Max(0, infosPerso.nbPV - 1);
 
-            // Invoque la méthode "EnleverPanneaux" dans 2 secondes
-            Invoke(nameof(EnleverPanneaux), 2f);
+            // Met à jour l'affichage des PV
+            PointsVie();
+
+            // Déclenche l'animation de dégâts si le personnage est encore vivant
+            if (infosPerso.nbPV > 0)
+                animator.SetTrigger("IsDamaged");
+
+            // Détruit le cube après son activation
+            Destroy(collision.gameObject);
+            return;
         }
 
+        // Cube de test pour la mort
+        if (collision.CompareTag("TestDeath"))
+        {
+            // Met les PV du personnage à 0
+            infosPerso.nbPV = 0;
+
+            // Met à jour les PV et déclenche l'animation de mort
+            PointsVie();
+
+            // Détruit le cube après son activation
+            Destroy(collision.gameObject);
+            return;
+        }
 
         // Collision avec les ennemis
         if (collision.CompareTag("Ennemi"))
@@ -570,7 +585,7 @@ public class BougePerso : MonoBehaviour
             infosPerso.nbPV = Mathf.Max(0, infosPerso.nbPV - 1);
 
             // Active le son de douleur
-            //audioOuch.enabled = true;
+            audioOuch.enabled = true;
 
             // Déclenche l'animation de dégâts
             animator.SetTrigger("IsDamaged");
