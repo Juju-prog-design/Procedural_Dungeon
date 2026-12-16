@@ -135,9 +135,6 @@ public class BougePerso : MonoBehaviour
     // Est appelée au lancement de la scène
     void Start()
     {
-        // Verrouille le curseur
-        //Cursor.lockState = CursorLockMode.Confined;
-
         // Met à jour l'affichage initial des PV
         infosPerso.nbPV = 4;
         PointsVie();
@@ -531,38 +528,6 @@ public class BougePerso : MonoBehaviour
         // Ignore les collisions si la partie est terminée
         if (partieTerminee)
             return;
-
-        // Cube de test pour les dégâts
-        if (collision.CompareTag("TestDamage"))
-        {
-            // Retire 1 PV au personnage
-            infosPerso.nbPV = Mathf.Max(0, infosPerso.nbPV - 1);
-
-            // Met à jour l'affichage des PV
-            PointsVie();
-
-            // Déclenche l'animation de dégâts si le personnage est encore vivant
-            if (infosPerso.nbPV > 0)
-                animator.SetTrigger("IsDamaged");
-
-            // Détruit le cube après son activation
-            Destroy(collision.gameObject);
-            return;
-        }
-
-        // Cube de test pour la mort
-        if (collision.CompareTag("TestDeath"))
-        {
-            // Met les PV du personnage à 0
-            infosPerso.nbPV = 0;
-
-            // Met à jour les PV et déclenche l'animation de mort
-            PointsVie();
-
-            // Détruit le cube après son activation
-            Destroy(collision.gameObject);
-            return;
-        }
 
         // Collision avec les ennemis
         if (collision.CompareTag("Ennemi"))

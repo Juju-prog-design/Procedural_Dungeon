@@ -17,8 +17,8 @@ public class Agent : MonoBehaviour
     void Update()
     {
         // Fait en sorte que l'ennemi reste à une hauteur minimum
-        if (transform.position.y < 4f)
-            transform.position = new Vector3(transform.position.x, 4f, transform.position.z);
+        //if (transform.position.y < 4f)
+        //transform.position = new Vector3(transform.position.x, 4f, transform.position.z);
 
         // Donne la destination à l'ennemi
         agent.destination = cible.position;

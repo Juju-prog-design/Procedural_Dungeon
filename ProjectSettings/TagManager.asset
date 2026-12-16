@@ -4,8 +4,8 @@
 TagManager:
   serializedVersion: 3
   tags:
-  - TestDamage
-  - TestDeath
+  - CollisionsEnnemis
+  - Ennemi
   layers:
   - Default
   - TransparentFX
