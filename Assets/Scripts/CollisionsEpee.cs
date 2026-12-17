@@ -23,8 +23,26 @@ public class CollisionsEpee : MonoBehaviour
     [Tooltip("Dégâts infligés par une super attaque")]
     [SerializeField] private int degatsSuperAttaque = 3;
 
+
+    // Indique si l'épée peut actuellement infliger des dégâts
+    private bool collisionsActives = false;
+
     // Ennemis déjà touchés pendant l'attaque actuelle
     private readonly HashSet<Agent> ennemisTouches = new();
+
+
+    // Active les collisions de l'épée
+    public void ActiverCollisionsEpee()
+    {
+        collisionsActives = true;
+    }
+
+
+    // Désactive les collisions de l'épée
+    public void DesactiverCollisionsEpee()
+    {
+        collisionsActives = false;
+    }
 
 
     // Vérifie continuellement le contact avec les ennemis
@@ -35,6 +53,10 @@ public class CollisionsEpee : MonoBehaviour
 
         // Ignore les objets qui ne sont pas des ennemis
         if (ennemi == null || !ennemi.CompareTag("Ennemi"))
+            return;
+
+        // Vérifie si les collisions de l'épée sont actives
+        if (!collisionsActives)
             return;
 
         // Vérifie si une attaque est actuellement en cours
@@ -55,10 +77,14 @@ public class CollisionsEpee : MonoBehaviour
         ennemi.RecevoirKnockback(perso);
     }
 
+
     // Réinitialise les ennemis touchés lorsque l'attaque est terminée
     void Update()
     {
         if (!animator.GetBool("IsAttacking"))
+        {
+            collisionsActives = false;
             ennemisTouches.Clear();
+        }
     }
 }

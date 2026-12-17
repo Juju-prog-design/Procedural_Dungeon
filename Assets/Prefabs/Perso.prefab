@@ -249,6 +249,9 @@ PrefabInstance:
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 2dbce506d3775444c99f706dead45435, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2089755842237610233}
     - targetCorrespondingSourceObject: {fileID: -8913927875252244678, guid: 2dbce506d3775444c99f706dead45435, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1441233687183243041}
@@ -355,3 +358,21 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 2dbce506d3775444c99f706dead45435, type: 3}
   m_PrefabInstance: {fileID: 4660865240893153944}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &5507851697506738121 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 2dbce506d3775444c99f706dead45435, type: 3}
+  m_PrefabInstance: {fileID: 4660865240893153944}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &2089755842237610233
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5507851697506738121}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8cbdbf229e87a1246a57b056937357a4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RelaisAnimationEpee
+  collisionsEpee: {fileID: 2052031600553070946}
