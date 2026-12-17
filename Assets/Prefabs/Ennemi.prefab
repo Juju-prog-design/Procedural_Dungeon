@@ -250,6 +250,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   agent: {fileID: 5461621500683802590}
   cible: {fileID: 0}
+  infosEnnemis: {fileID: 11400000, guid: e574a776501359d489aba0756c96d012, type: 2}
+  distanceKnockback: 2
+  dureeKnockback: 0.3
+  delaiReprisePoursuite: 0.5
 --- !u!195 &5461621500683802590
 NavMeshAgent:
   m_ObjectHideFlags: 0

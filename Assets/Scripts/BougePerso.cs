@@ -129,6 +129,9 @@ public class BougePerso : MonoBehaviour
     // Indique si la partie est terminée
     private bool partieTerminee = false;
 
+    // Indique si l'attaque actuelle est une super attaque
+    private bool superAttaqueEnCours = false;
+
 
     // ---------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -375,6 +378,7 @@ public class BougePerso : MonoBehaviour
 
     // ------------------------------------------------------------------------ATTAQUE----------------------------------------------------------------
 
+
     // Gestion des attaques du perso
     void Attaque()
     {
@@ -401,7 +405,10 @@ public class BougePerso : MonoBehaviour
 
             // Termine l'attaque si une autre action est demandée ou si l'animation est terminée
             if (animationTerminee || demandeDeplacement || demandeSaut || demandeBlocage)
+            {
                 animator.SetBool("IsAttacking", false);
+                superAttaqueEnCours = false;
+            }
 
             // Ignore les nouvelles demandes d'attaque pendant une attaque
             lesInputs.attaque = false;
@@ -427,6 +434,9 @@ public class BougePerso : MonoBehaviour
             directionAvantAttaque = lesInputs.bouge;
             mouvementRelacheDepuisAttaque = directionAvantAttaque.sqrMagnitude <= 0.01f;
 
+            // Indique que l'attaque actuelle est une super attaque
+            superAttaqueEnCours = true;
+
             animator.SetBool("IsAttacking", true);
             animator.ResetTrigger("Attack");
             animator.SetTrigger("SuperAttack");
@@ -442,6 +452,9 @@ public class BougePerso : MonoBehaviour
             directionAvantAttaque = lesInputs.bouge;
             mouvementRelacheDepuisAttaque = directionAvantAttaque.sqrMagnitude <= 0.01f;
 
+            // Indique que l'attaque actuelle est une attaque normale
+            superAttaqueEnCours = false;
+
             animator.SetBool("IsAttacking", true);
             animator.ResetTrigger("SuperAttack");
             animator.SetTrigger("Attack");
@@ -449,6 +462,13 @@ public class BougePerso : MonoBehaviour
             lesInputs.attaque = false;
             lesInputs.superAttaque = false;
         }
+    }
+
+
+    // Indique si le perso effectue une super attaque
+    public bool EstSuperAttaque()
+    {
+        return superAttaqueEnCours;
     }
 
 

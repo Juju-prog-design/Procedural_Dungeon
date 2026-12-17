@@ -307,6 +307,7 @@ MonoBehaviour:
   animator: {fileID: 1280198324915691273}
   lesInputs: {fileID: 6461897965989446756}
   perso: {fileID: 1624137941701513310}
+  bougePerso: {fileID: 5451160331779804690}
   degatsAttaque: 1
   degatsSuperAttaque: 3
 --- !u!1 &4964626971780042146 stripped
