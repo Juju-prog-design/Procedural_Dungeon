@@ -4,7 +4,6 @@
 TagManager:
   serializedVersion: 3
   tags:
-  - CollisionsEnnemis
   - Ennemi
   layers:
   - Default
