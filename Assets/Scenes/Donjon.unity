@@ -496,7 +496,7 @@ PrefabInstance:
     - target: {fileID: 2014176430144975804, guid: ad1f31e0f4f617b4eabb489c045651d6, type: 3}
       propertyPath: cible
       value: 
-      objectReference: {fileID: 8527223670646756738}
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -549,7 +549,7 @@ PrefabInstance:
     - target: {fileID: 2014176430144975804, guid: ad1f31e0f4f617b4eabb489c045651d6, type: 3}
       propertyPath: cible
       value: 
-      objectReference: {fileID: 8527223670646756738}
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -724,7 +724,7 @@ GameObject:
   m_Component:
   - component: {fileID: 619344476}
   m_Layer: 0
-  m_Name: CANVAS-------------------
+  m_Name: CANVAS-----------------------
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2685,6 +2685,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CurseurBTN
   curseurMain: {fileID: 2800000, guid: 6d0208ef7158b894cbc7bb35aac5177a, type: 3}
+  bloquerAttaque: 1
 --- !u!114 &4044717285932702934
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2818,6 +2819,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CurseurBTN
   curseurMain: {fileID: 2800000, guid: 6d0208ef7158b894cbc7bb35aac5177a, type: 3}
+  bloquerAttaque: 1
 --- !u!222 &4672935966461314082
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -2985,6 +2987,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CurseurBTN
   curseurMain: {fileID: 2800000, guid: 6d0208ef7158b894cbc7bb35aac5177a, type: 3}
+  bloquerAttaque: 1
 --- !u!114 &5013898885374278372
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3350,6 +3353,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CurseurBTN
   curseurMain: {fileID: 2800000, guid: 6d0208ef7158b894cbc7bb35aac5177a, type: 3}
+  bloquerAttaque: 1
 --- !u!114 &6750468092192015278
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4061,11 +4065,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 7980535453587657684, guid: 184ed53c306819943a098c0c9208d181, type: 3}
   m_PrefabInstance: {fileID: 8527223670646756736}
   m_PrefabAsset: {fileID: 0}
---- !u!4 &8527223670646756738 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 1624137941701513310, guid: 184ed53c306819943a098c0c9208d181, type: 3}
-  m_PrefabInstance: {fileID: 8527223670646756736}
-  m_PrefabAsset: {fileID: 0}
 --- !u!224 &8612824828631198367
 RectTransform:
   m_ObjectHideFlags: 0
@@ -4154,6 +4153,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CurseurBTN
   curseurMain: {fileID: 2800000, guid: 6d0208ef7158b894cbc7bb35aac5177a, type: 3}
+  bloquerAttaque: 1
 --- !u!114 &8697116863928269797
 MonoBehaviour:
   m_ObjectHideFlags: 0

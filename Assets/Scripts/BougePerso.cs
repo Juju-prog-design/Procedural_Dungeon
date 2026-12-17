@@ -1,4 +1,7 @@
+using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 
 
 public class BougePerso : MonoBehaviour
@@ -86,6 +89,7 @@ public class BougePerso : MonoBehaviour
     [SerializeField] private GameObject PV3;
     [SerializeField] private GameObject PV2;
     [SerializeField] private GameObject PV1;
+
     [Tooltip("Durée d'invincibilité après avoir reçu des dégâts")]
     [SerializeField] private float dureeInvincibilite = 1.5f;
 
@@ -101,6 +105,19 @@ public class BougePerso : MonoBehaviour
     // AudioSources
     //private AudioSource audioPrincipal;
     private AudioSource audioOuch;
+
+
+    [Space(5)]
+    [Header("Correction orientation animations")]
+    [Tooltip("Décalage de rotation du modèle pendant les attaques et le blocage")]
+    [Range(-90f, 90f)]
+    [SerializeField] private float correctionRotationAnimation = -45f;
+
+    // Rotation initiale locale du modèle
+    private Quaternion rotationInitialeModele;
+
+    // Transform du modèle animé
+    private Transform modele;
 
 
     [Space(5)]
@@ -146,6 +163,10 @@ public class BougePerso : MonoBehaviour
         controller = GetComponent<CharacterController>();
         lesInputs = GetComponent<StarterAssetsInputs>();
 
+        // Récupère le modèle animé et mémorise sa rotation initiale
+        modele = animator.transform;
+        rotationInitialeModele = modele.localRotation;
+
         // Réinitialise les délais de saut
         sautTimeout = delaiSaut;
 
@@ -175,6 +196,7 @@ public class BougePerso : MonoBehaviour
         EffectuerDemiTour();
         Attaque();
         Bloquer();
+        CorrigerRotationAnimation();
         SautEtGravite();
     }
 
@@ -235,20 +257,35 @@ public class BougePerso : MonoBehaviour
         // Normalise la direction pour éviter une vitesse diagonale supérieure
         directionDeplacement.Normalize();
 
+
         // Vérifie si le joueur demande actuellement un blocage au sol
         bool blocageEnCours = lesInputs.bloquer && toucheSol;
 
+        // Vérifie si le joueur commence une attaque ou un blocage
+        bool actionDemarree = (lesInputs.attaque || lesInputs.superAttaque || (blocageEnCours && !blocageDemandePrecedente));
+
         // Détermine la rotation souhaitée du perso
-        if (directionDeplacement.sqrMagnitude > 0.01f && !blocageEnCours && !demiTourEnCours)
+        if (directionDeplacement.sqrMagnitude > 0.01f && !demiTourEnCours)
         {
             // Calcule l'angle vers lequel le perso doit tourner
             float angleCible = Mathf.Atan2(directionDeplacement.x, directionDeplacement.z) * Mathf.Rad2Deg;
 
-            // Calcule progressivement l'angle actuel en direction de l'angle cible
-            float angleActuel = Mathf.SmoothDampAngle(transform.eulerAngles.y, angleCible, ref vitesseRotationActuelle, 0.1f);
+            // Termine instantanément la rotation lorsque le perso commence une action
+            if (actionDemarree)
+            {
+                transform.rotation = Quaternion.Euler(0f, angleCible, 0f);
+                vitesseRotationActuelle = 0f;
+            }
 
-            // Applique la nouvelle rotation au perso
-            transform.rotation = Quaternion.Euler(0f, angleActuel, 0f);
+            // Oriente progressivement le perso pendant les déplacements normaux
+            else if (!blocageEnCours)
+            {
+                // Calcule progressivement l'angle actuel en direction de l'angle cible
+                float angleActuel = Mathf.SmoothDampAngle(transform.eulerAngles.y, angleCible, ref vitesseRotationActuelle, 0.1f);
+
+                // Applique la nouvelle rotation au perso
+                transform.rotation = Quaternion.Euler(0f, angleActuel, 0f);
+            }
         }
 
         // Déplace le perso
@@ -376,6 +413,20 @@ public class BougePerso : MonoBehaviour
     }
 
 
+    // Corrige l'orientation visuelle du modèle pendant les attaques et le blocage
+    private void CorrigerRotationAnimation()
+    {
+        // Vérifie si une attaque ou un blocage est actif
+        bool actionActive = animator.GetBool("IsAttacking") || EstAttaqueEnCours() || animator.GetBool("IsBlockRequested");
+
+        // Applique la correction ou restaure la rotation initiale
+        Quaternion rotationCible = actionActive ? rotationInitialeModele * Quaternion.Euler(0f, correctionRotationAnimation, 0f) : rotationInitialeModele;
+
+        // Applique la rotation au modèle
+        modele.localRotation = rotationCible;
+    }
+
+
     // ------------------------------------------------------------------------ATTAQUE----------------------------------------------------------------
 
 
@@ -425,6 +476,31 @@ public class BougePerso : MonoBehaviour
             lesInputs.attaque = false;
             lesInputs.superAttaque = false;
             return;
+        }
+
+        // Vérifie si le curseur est sur un BTN qui bloque les attaques
+        if (lesInputs.attaque || lesInputs.superAttaque)
+        {
+            if (EventSystem.current != null)
+            {
+                PointerEventData donneesPointeur = new PointerEventData(EventSystem.current);
+                donneesPointeur.position = Mouse.current.position.ReadValue();
+
+                List<RaycastResult> resultats = new List<RaycastResult>();
+                EventSystem.current.RaycastAll(donneesPointeur, resultats);
+
+                foreach (RaycastResult resultat in resultats)
+                {
+                    CurseurBTN bouton = resultat.gameObject.GetComponentInParent<CurseurBTN>();
+
+                    if (bouton != null && bouton.BloquerAttaque())
+                    {
+                        lesInputs.attaque = false;
+                        lesInputs.superAttaque = false;
+                        return;
+                    }
+                }
+            }
         }
 
         // Super attaque

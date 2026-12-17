@@ -7,6 +7,9 @@ public class CurseurBTN : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
     // Texture du curseur
     [SerializeField] private Texture2D curseurMain;
 
+    [Tooltip("Indique si ce BTN doit empêcher les attaques")]
+    [SerializeField] private bool bloquerAttaque = false;
+
 
     // Est appelée au lancement de la scène
     void Start()
@@ -34,5 +37,12 @@ public class CurseurBTN : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
     private void OnDisable()
     {
         Cursor.SetCursor(null, Vector2.zero, CursorMode.Auto);
+    }
+
+
+    // Indique si ce BTN bloque les attaques
+    public bool BloquerAttaque()
+    {
+        return bloquerAttaque;
     }
 }
