@@ -196,7 +196,7 @@ GameObject:
   - component: {fileID: 4525645964195909173}
   - component: {fileID: 5509043714288668821}
   m_Layer: 0
-  m_Name: Ennemi
+  m_Name: Ennemi fort
   m_TagString: Ennemi
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

@@ -10,6 +10,6 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8c6ea192a17a95b4d8ebf40812d3befc, type: 3}
-  m_Name: InfosEnnemis
+  m_Name: InfosEnnemisNormaux
   m_EditorClassIdentifier: Assembly-CSharp::InfosEnnemis
-  nbPV: 1
+  nbPV: 3
