@@ -9682,7 +9682,7 @@ GameObject:
   - component: {fileID: 3333688}
   - component: {fileID: 2347066}
   m_Layer: 0
-  m_Name: barrel
+  m_Name: barrel 2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
