@@ -161,6 +161,9 @@ public class BougePerso : MonoBehaviour
     // Est appelée au lancement de la scène
     void Start()
     {
+        // Verrouille le curseur dans la fenêtre de jeu
+        Cursor.lockState = CursorLockMode.Confined;
+
         // Met à jour l'affichage initial des PV
         infosPerso.nbPV = 4;
         PointsVie();
