@@ -18,15 +18,11 @@ public class CollisionsBouclier : MonoBehaviour
     // Vérifie continuellement le contact avec les ennemis
     void OnTriggerStay(Collider collision)
     {
-        // Ignore les objets qui ne sont pas des ennemis
-        if (!collision.CompareTag("Ennemi"))
-            return;
-
         // Récupère le script Agent de l'ennemi
         Agent ennemi = collision.GetComponentInParent<Agent>();
 
-        // Ignore les objets sans Agent
-        if (ennemi == null)
+        // Ignore les objets qui ne sont pas des ennemis
+        if (ennemi == null || !ennemi.CompareTag("Ennemi"))
             return;
 
         // Vérifie si le perso bloque actuellement
@@ -42,6 +38,13 @@ public class CollisionsBouclier : MonoBehaviour
         // Déclenche le knockback une seule fois par contact
         if (ennemisTouches.Add(ennemi))
             ennemi.RecevoirKnockback(perso);
+    }
+
+
+    // Vérifie si un ennemi touche actuellement le bouclier
+    public bool EstEnContact(Agent ennemi)
+    {
+        return ennemisTouches.Contains(ennemi);
     }
 
 

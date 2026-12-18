@@ -128,6 +128,9 @@ public class BougePerso : MonoBehaviour
     // Script "StarterAssetsInputs" du perso
     private StarterAssetsInputs lesInputs;
 
+    // Script de collision du bouclier
+    [SerializeField] private CollisionsBouclier collisionsBouclier;
+
     // SO "InfosPerso" du perso
     [SerializeField] private InfosPerso infosPerso;
 
@@ -628,8 +631,15 @@ public class BougePerso : MonoBehaviour
         // Collision avec les ennemis
         if (collision.CompareTag("Ennemi"))
         {
-            // Ignore les dégâts pendant le blocage
-            if (animator.GetBool("IsBlocking"))
+            // Récupère le script Agent de l'ennemi
+            Agent ennemi = collision.GetComponentInParent<Agent>();
+
+            // Ignore les objets sans Agent
+            if (ennemi == null)
+                return;
+
+            // Vérifie si le perso bloque et si l'ennemi touche réellement le bouclier
+            if (animator.GetBool("IsBlocking") && collisionsBouclier.EstEnContact(ennemi))
             {
                 animator.SetTrigger("BlockDamage");
                 return;
