@@ -15,7 +15,7 @@ public class CurseurBTN : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
     void Start()
     {
         // Verrouille le curseur dans la fenêtre de jeu
-        //Cursor.lockState = CursorLockMode.Confined;
+        Cursor.lockState = CursorLockMode.Confined;
     }
 
 

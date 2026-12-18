@@ -12,15 +12,6 @@ public class Home : MonoBehaviour
         AudioSource audioPrincipal = camera.GetComponent<AudioSource>();
         audioPrincipal.enabled = false;
 
-        // Arrête la musique stressante si elle est active
-        GameObject stress = GameObject.Find("Stress");
-
-        if (stress != null && stress.activeInHierarchy)
-        {
-            AudioSource audioStress = stress.GetComponentInChildren<AudioSource>(true);
-            audioStress.Stop();
-        }
-
         // Retourne à l'accueil
         SceneManager.LoadScene("Accueil");
     }

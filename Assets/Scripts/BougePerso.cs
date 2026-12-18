@@ -55,6 +55,9 @@ public class BougePerso : MonoBehaviour
     [Tooltip("Layer du sol")]
     [SerializeField] private LayerMask layerSol;
 
+    // Tableau réutilisé pour détecter les colliders sous le perso
+    private readonly Collider[] collidersSol = new Collider[10];
+
 
     [Space(5)]
     [Header("Vitesse")]
@@ -486,10 +489,12 @@ public class BougePerso : MonoBehaviour
         {
             if (EventSystem.current != null)
             {
-                PointerEventData donneesPointeur = new PointerEventData(EventSystem.current);
-                donneesPointeur.position = Mouse.current.position.ReadValue();
+                PointerEventData donneesPointeur = new(EventSystem.current)
+                {
+                    position = Mouse.current.position.ReadValue()
+                };
 
-                List<RaycastResult> resultats = new List<RaycastResult>();
+                List<RaycastResult> resultats = new();
                 EventSystem.current.RaycastAll(donneesPointeur, resultats);
 
                 foreach (RaycastResult resultat in resultats)
@@ -748,10 +753,10 @@ public class BougePerso : MonoBehaviour
         Vector3 spherePosition = transform.position + Vector3.up * distanceDuSol;
 
         // Vérifie quels colliders se trouvent dans la sphère
-        Collider[] colliders = Physics.OverlapSphere(spherePosition, GroundedRadius, layerSol, QueryTriggerInteraction.Ignore);
+        int nbColliders = Physics.OverlapSphereNonAlloc(spherePosition, GroundedRadius, collidersSol, layerSol, QueryTriggerInteraction.Ignore);
 
         // Détermine si le perso touche le sol
-        toucheSol = colliders.Length > 0;
+        toucheSol = nbColliders > 0;
 
         // Met à jour l'Animator
         animator.SetBool("IsGrounded", toucheSol);
