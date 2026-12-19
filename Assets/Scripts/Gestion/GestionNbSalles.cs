@@ -40,4 +40,11 @@ public class GestionNbSalles : MonoBehaviour
     {
         sliderTaille.onValueChanged.RemoveListener(ActualiserTexte);
     }
+
+
+    // Retourne le nb de salles sélectionné
+    public int ObtenirNbSalles()
+    {
+        return Mathf.RoundToInt(sliderTaille.value);
+    }
 }
