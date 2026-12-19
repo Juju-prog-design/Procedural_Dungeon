@@ -8,9 +8,9 @@ public class Home : MonoBehaviour
     public void RetourAccueil()
     {
         // Désactive la musique principale
-        GameObject camera = GameObject.Find("Main Camera");
-        AudioSource audioPrincipal = camera.GetComponent<AudioSource>();
-        audioPrincipal.enabled = false;
+        //GameObject camera = GameObject.Find("Main Camera");
+        //AudioSource audioPrincipal = camera.GetComponent<AudioSource>();
+        //audioPrincipal.enabled = false;
 
         // Retourne à l'accueil
         SceneManager.LoadScene("Accueil");
