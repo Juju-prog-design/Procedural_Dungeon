@@ -9588,7 +9588,7 @@ GameObject:
   - component: {fileID: 3318838}
   - component: {fileID: 2349708}
   m_Layer: 0
-  m_Name: candle3 1
+  m_Name: candle3_light
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

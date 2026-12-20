@@ -1,6 +1,6 @@
 public static class ParametresDonjon
 {
-    // Nombre de salles du donjon
+    // Nb de salles du donjon
     public static int nbSalles;
 
     // Difficulté du donjon
